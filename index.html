@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subatomik — AI Cypherpunk Bookstore</title>
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --panel: #111111;
+    --purple: #a855f7;
+    --purple-dim: #7e22ce;
+    --purple-glow: #c084fc;
+    --text: #e9d5ff;
+    --text-dim: #c4b5fd;
+    --border: #4c1d95;
+    --accent: #d8b4fe;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Courier New', Courier, monospace;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 1.2rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #050505;
+  }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .ascii-cat {
+    color: var(--purple);
+    font-size: 0.65rem;
+    line-height: 1.1;
+    white-space: pre;
+    user-select: none;
+  }
+  header h1 {
+    font-size: 1.4rem;
+    letter-spacing: 0.15em;
+    color: var(--purple-glow);
+    text-transform: uppercase;
+  }
+  header h1 span { color: var(--purple); }
+  .status {
+    font-size: 0.75rem;
+    color: var(--purple);
+    border: 1px solid var(--purple-dim);
+    padding: 0.25rem 0.6rem;
+    border-radius: 2px;
+  }
+  main {
+    display: grid;
+    grid-template-columns: 280px 1fr 320px;
+    height: calc(100vh - 64px);
+  }
+  aside, .reader, .ask {
+    overflow-y: auto;
+    padding: 1rem;
+  }
+  aside {
+    border-right: 1px solid var(--border);
+    background: var(--panel);
+  }
+  .reader {
+    border-right: 1px solid var(--border);
+  }
+  .ask {
+    background: #0d0d0d;
+  }
+  h2 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--purple);
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.3rem;
+  }
+  .book {
+    padding: 0.7rem 0.6rem;
+    margin-bottom: 0.4rem;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .book:hover, .book.active {
+    border-color: var(--purple);
+    background: #1a0a2e;
+  }
+  .book .title { color: var(--accent); font-weight: bold; }
+  .book .meta { font-size: 0.75rem; color: var(--text-dim); }
+  .content {
+    white-space: pre-wrap;
+    font-size: 0.92rem;
+    color: var(--text);
+  }
+  .content h3 { color: var(--purple-glow); margin: 1rem 0 0.5rem; }
+  .ask-form {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  input[type="text"] {
+    flex: 1;
+    background: #000;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.5rem 0.7rem;
+    font-family: inherit;
+    font-size: 0.9rem;
+  }
+  input[type="text"]:focus { outline: none; border-color: var(--purple); }
+  button {
+    background: var(--purple-dim);
+    color: #fff;
+    border: none;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    font-family: inherit;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  button:hover { background: var(--purple); }
+  .response {
+    background: #0a0510;
+    border-left: 3px solid var(--purple);
+    padding: 0.8rem;
+    margin-top: 0.5rem;
+    font-size: 0.88rem;
+  }
+  .response .source { color: var(--purple); font-size: 0.75rem; margin-bottom: 0.4rem; }
+  .quote { color: var(--accent); }
+  .generated { color: var(--text-dim); font-style: italic; }
+  footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 0.7rem;
+    color: #6b21a8;
+    padding: 0.4rem;
+    background: #050505;
+    border-top: 1px solid var(--border);
+  }
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; height: auto; }
+    aside, .reader, .ask { border: none; border-bottom: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-left">
+    <pre class="ascii-cat">
+  /\_/\  
+ ( o.o ) 
+  > ^ <  
+</pre>
+    <h1>SUBATOMIK <span>//</span> BOOKSTORE</h1>
+  </div>
+  <div class="status">ON CHAIN • BROWSER RUNTIME</div>
+</header>
+
+<main>
+  <aside>
+    <h2>Catalog</h2>
+    <div id="catalog"></div>
+  </aside>
+
+  <section class="reader">
+    <h2 id="reader-title">Select a text</h2>
+    <div id="reader-content" class="content">Choose a work from the catalog. All texts load client-side. In production these are fetched from Bitcoin inscriptions and hash-verified.</div>
+  </section>
+
+  <section class="ask">
+    <h2>Ask the Library</h2>
+    <form class="ask-form" onsubmit="askLibrary(event)">
+      <input type="text" id="query" placeholder="Ask about the canon..." autocomplete="off">
+      <button type="submit">Ask</button>
+    </form>
+    <div id="responses"></div>
+    <p style="font-size:0.75rem;color:#6b21a8;margin-top:1.5rem;">
+      Prototype AI layer. Searches the inscribed canon, returns exact quotes when possible, and marks generation. Full Brok-style runtime coming.
+    </p>
+  </section>
+</main>
+
+<footer>
+  SUBATOMIK — AI CYPHERPUNK BOOKSTORE • INSPIRED BY BROK • LOADS FROM THE CHAIN • RUNS IN YOUR BROWSER
+</footer>
+
+<script>
+const books = [
+  {
+    id: "hughes",
+    title: "A Cypherpunk's Manifesto",
+    author: "Eric Hughes",
+    year: "1993",
+    text: `Privacy is necessary for an open society in the electronic age. Privacy is not secrecy. A private matter is something one doesn't want the whole world to know, but a secret matter is something one doesn't want anybody to know. Privacy is the power to selectively reveal oneself to the world.
+
+If two parties have some sort of dealings, then each has a memory of their interaction. Each party can speak about their own memory of this; how could anyone prevent it? One could pass laws against it, but the freedom of speech, even more than privacy, is fundamental to an open society; we seek not to restrict any speech at all. If many parties speak together in the same forum, each can speak to all the others and aggregate together knowledge about individuals and other parties. The power of electronic communications has enabled such group speech, and it will not go away merely because we might want it to.
+
+Since we desire privacy, we must ensure that each party to a transaction have knowledge only of that which is directly necessary for that transaction. Since any information can be spoken of, we must ensure that we reveal as little as possible. In most cases personal identity is not salient. When I purchase a magazine at a store and hand cash to the clerk, there is no need to know who I am. When I ask my electronic mail provider to send and receive messages, my provider need not know to whom I am speaking or what I am saying or what others are saying to me; my provider only need know how to get the message there and how much I owe them in fees. When my identity is revealed by the underlying mechanism of the transaction, I have no privacy. I cannot here selectively reveal myself; I must always reveal myself.
+
+Therefore, privacy in an open society requires anonymous transaction systems. Until now, cash has been the primary such system. An anonymous transaction system is not a secret transaction system. An anonymous system empowers individuals to reveal their identity when desired and only when desired; this is the essence of privacy.
+
+Privacy in an open society also requires cryptography. If I say something, I want it heard only by those for whom I intend it. If the content of my speech is available to the world, I have no privacy. To encrypt is to indicate the desire for privacy, and to encrypt with weak cryptography is to indicate not too much desire for privacy. Furthermore, to reveal one's identity with assurance when the default is anonymity requires the cryptographic signature.
+
+We cannot expect governments, corporations, or other large, faceless organizations to grant us privacy out of their beneficence. It is to their advantage to speak of us, and we should expect that they will speak. To try to prevent their speech is to fight against the realities of information. Information does not just want to be free, it longs to be free. Information expands to fill the available storage space. Information is Rumor's younger, stronger cousin; Information is fleeter of foot, has more eyes, knows more, and understands less than Rumor.
+
+We must defend our own privacy if we expect to have any. We must come together and create systems which allow anonymous transactions to take place. People have been defending their own privacy for centuries with whispers, darkness, envelopes, closed doors, secret handshakes, and couriers. The technologies of the past did not allow for strong privacy, but electronic technologies do.
+
+We the Cypherpunks are dedicated to building anonymous systems. We are defending our privacy with cryptography, with anonymous mail forwarding systems, with digital signatures, and with electronic money.
+
+Cypherpunks write code. We know that someone has to write software to defend privacy, and since we can't get privacy unless we all do, we're going to write it. We publish our code so that our fellow Cypherpunks may practice and play with it. Our code is free for all to use, worldwide. We don't much care if you don't approve of the software we write. We know that software can't be destroyed and that a widely dispersed system can't be shut down.
+
+Cypherpunks deplore regulations on cryptography, for encryption is fundamentally a private act. The act of encryption, in fact, removes information from the public realm. Even laws against cryptography reach only so far as a nation's border and the arm of its violence. Cryptography will ineluctably spread over the whole globe, and with it the anonymous transactions systems that it makes possible.
+
+For privacy to be widespread it must be part of a social contract. People must come and together deploy these systems for the common good. Privacy only extends so far as the cooperation of one's fellows in society. We the Cypherpunks seek your questions and your concerns and hope we may engage you so that we do not deceive ourselves. We will not, however, be moved out of our course because some may disagree with our goals.
+
+The Cypherpunks are actively engaged in making the networks safer for privacy. Let us proceed together apace.
+
+Onward.
+
+Eric Hughes
+9 March 1993`
+  },
+  {
+    id: "may",
+    title: "The Crypto Anarchist Manifesto",
+    author: "Timothy C. May",
+    year: "1992",
+    text: `A specter is haunting the modern world, the specter of crypto anarchy.
+
+Computer technology is on the verge of providing the ability for individuals and groups to communicate and interact with each other in a totally anonymous manner. Two persons may exchange messages, conduct business, and negotiate electronic contracts without ever knowing the True Name, or legal identity, of the other. Interactions over networks will be untraceable, via extensive re-routing of encrypted packets and tamper-proof boxes which implement cryptographic protocols with nearly perfect assurance against any tampering. Reputations will be of central importance, far more important in dealings than even the credit ratings of today. These developments will alter completely the nature of government regulation, the ability to tax and control economic interactions, the ability to keep information secret, and will even alter the nature of trust and reputation.
+
+The technology for this revolution--and it surely will be both a social and economic revolution--has existed in theory for the past decade. The methods are based upon public-key encryption, zero-knowledge interactive proof systems, and various software protocols for interaction, authentication, and verification. The focus has until now been on academic conferences in Europe and the U.S., conferences monitored closely by the National Security Agency. But only recently have computer networks and personal computers attained sufficient speed to make the ideas practically realizable. And the next ten years will bring enough additional speed to make the ideas economically feasible and essentially unstoppable. High-speed networks, ISDN, tamper-proof boxes, smart cards, satellites, Ku-band transmitters, multi-MIPS personal computers, and encryption chips now under development will be some of the enabling technologies.
+
+The State will of course try to slow or halt the spread of this technology, citing national security concerns, use of the technology by drug dealers and tax evaders, and fears of societal disintegration. Many of these concerns will be valid; crypto anarchy will allow national secrets to be trade freely and will allow illicit and stolen materials to be traded. An anonymous computerized market will even make possible abhorrent markets for assassinations and extortion. Various criminal and foreign elements will be active users of CryptoNet. But this will not halt the spread of crypto anarchy.
+
+Just as the technology of printing altered and reduced the power of medieval guilds and the social power structure, so too will cryptologic methods fundamentally alter the nature of corporations and of government interference in economic transactions. Combined with emerging information markets, crypto anarchy will create a liquid market for any and all material which can be put into words and pictures. And just as a seemingly minor invention like barbed wire made possible the fencing-off of vast ranches and farms, thus altering forever the concepts of land and property rights in the frontier West, so too will the seemingly minor discovery out of an arcane branch of mathematics come to be the wire clippers which dismantle the barbed wire around intellectual property.
+
+Arise, you have nothing to lose but your barbed wire fences!`
+  },
+  {
+    id: "satoshi",
+    title: "Bitcoin Whitepaper (excerpts)",
+    author: "Satoshi Nakamoto",
+    year: "2008",
+    text: `Abstract. A purely peer-to-peer version of electronic cash would allow online payments to be sent directly from one party to another without going through a financial institution. Digital signatures provide part of the solution, but the main benefits are lost if a trusted third party is still required to prevent double-spending. We propose a solution to the double-spending problem using a peer-to-peer network. The network timestamps transactions by hashing them into an ongoing chain of hash-based proof-of-work, forming a record that cannot be changed without redoing the proof-of-work. The longest chain not only serves as proof of the sequence of events witnessed, but proof that it came from the largest pool of CPU power. As long as a majority of CPU power is controlled by nodes that are not cooperating to attack the network, they'll generate the longest chain and outpace attackers. The network itself requires minimal structure. Messages are broadcast on a best effort basis, and nodes can leave and rejoin the network at will, accepting the longest proof-of-work chain as proof of what happened while they were gone.
+
+...
+
+The Times 03/Jan/2009 Chancellor on brink of second bailout for banks
+
+...
+
+Commerce on the Internet has come to rely almost exclusively on financial institutions serving as trusted third parties to process electronic payments. While the system works well enough for most transactions, it still suffers from the inherent weaknesses of the trust based model. Completely non-reversible transactions are not really possible, since financial institutions cannot avoid mediating disputes. The cost of mediation increases transaction costs, limiting the minimum practical transaction size and cutting off the possibility for small casual transactions, and there is a broader cost in the loss of ability to make non-reversible payments for non-reversible services. With the possibility of reversal, the need for trust spreads. Merchants must be wary of their customers, hassling them for more information than they would otherwise need. A certain percentage of fraud is accepted as unavoidable. These costs and payment uncertainties can be avoided in person by using physical currency, but no mechanism exists to make payments over a communications channel without a trusted party.
+
+What is needed is an electronic payment system based on cryptographic proof instead of trust, allowing any two willing parties to transact directly with each other without the need for a trusted third party. Transactions that are computationally impractical to reverse would protect sellers from fraud, and routine escrow mechanisms could easily be implemented to protect buyers. In this paper, we propose a solution to the double-spending problem using a peer-to-peer distributed timestamp server to generate computational proof of the chronological order of transactions. The system is secure as long as honest nodes collectively control more CPU power than any cooperating group of attacker nodes.`
+  },
+  {
+    id: "genesis",
+    title: "Genesis Block Message",
+    author: "Satoshi Nakamoto",
+    year: "2009",
+    text: `The Times 03/Jan/2009 Chancellor on brink of second bailout for banks`
+  },
+  {
+    id: "cyphernomicon",
+    title: "Cyphernomicon (selected)",
+    author: "Timothy C. May",
+    year: "1994",
+    text: `2.3.4. "Why the name Cypherpunks?"
+The name was chosen for its irony and for its resonance with "cyberpunk." It is a deliberate blending of "cypher" (cipher) and "punk." The Cypherpunks are not a formal organization, but rather a loose affiliation of people interested in privacy, cryptography, and related issues.
+
+4.1.1. "What is crypto anarchy?"
+Crypto anarchy is the cyberspatial realization of anarcho-capitalism, transcending national boundaries and freeing individuals to make the economic arrangements they wish to make consensually. It is the building of "virtual communities" that can exist without the permission of governments and without the ability of governments to interfere.
+
+8.3.11. "What about the 'crypto anarchist' label?"
+Some prefer "crypto-libertarian" or "cypherpunk." The essential point is the use of strong cryptography to protect privacy and to enable voluntary interactions that cannot be easily regulated or taxed by governments.`
+  }
+];
+
+function renderCatalog() {
+  const catalog = document.getElementById('catalog');
+  books.forEach(book => {
+    const div = document.createElement('div');
+    div.className = 'book';
+    div.innerHTML = `<div class="title">${book.title}</div><div class="meta">${book.author} • ${book.year}</div>`;
+    div.onclick = () => loadBook(book, div);
+    catalog.appendChild(div);
+  });
+}
+
+function loadBook(book, el) {
+  document.querySelectorAll('.book').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('reader-title').textContent = book.title;
+  document.getElementById('reader-content').innerHTML = `<h3>${book.author} (${book.year})</h3>\n\n${book.text}`;
+}
+
+function askLibrary(e) {
+  e.preventDefault();
+  const q = document.getElementById('query').value.trim().toLowerCase();
+  if (!q) return;
+  const container = document.getElementById('responses');
+  const resp = document.createElement('div');
+  resp.className = 'response';
+
+  // Simple keyword match against the canon
+  let hits = [];
+  books.forEach(book => {
+    const sentences = book.text.split(/[.!?]+/).filter(s => s.trim().length > 20);
+    sentences.forEach(s => {
+      if (s.toLowerCase().includes(q) || q.split(' ').some(word => word.length > 3 && s.toLowerCase().includes(word))) {
+        hits.push({ source: `${book.title} — ${book.author}`, text: s.trim() + '.' });
+      }
+    });
+  });
+
+  if (hits.length) {
+    const hit = hits[Math.floor(Math.random() * Math.min(hits.length, 3))];
+    resp.innerHTML = `<div class="source">CANON MATCH • ${hit.source}</div><div class="quote">${hit.text}</div>`;
+  } else {
+    resp.innerHTML = `<div class="source">NO EXACT MATCH IN CANON</div><div class="generated">The library continues: privacy requires cryptography. Cypherpunks write code. Information longs to be free. The network timestamps transactions by hashing them into an ongoing chain of hash-based proof-of-work.</div>`;
+  }
+
+  container.prepend(resp);
+  document.getElementById('query').value = '';
+}
+
+renderCatalog();
+// Auto-load first book
+setTimeout(() => document.querySelector('.book').click(), 100);
+</script>
+</body>
+</html>
