@@ -3,246 +3,223 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Subatomik — AI Cypherpunk Bookstore</title>
+<title>SUBATOMIK // BOOKSTORE</title>
 <style>
   :root {
-    --bg: #0d0618;
-    --panel: #160b24;
-    --card: #1a0e2e;
-    --orange: #ffb703;
-    --orange-dim: #fb8500;
-    --orange-glow: #ffd60a;
-    --purple: #7c3aed;
-    --purple-dim: #5b21b6;
-    --purple-border: #4c1d95;
+    --bg: #000000;
+    --panel: #0a0a0a;
+    --purple: #c084fc;
+    --purple-dim: #7c3aed;
+    --purple-deep: #4c1d95;
     --text: #e9d5ff;
-    --text-dim: #c4b5fd;
+    --text-dim: #a78bfa;
     --border: #3b1a6e;
+    --rule: #4c1d95;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     background: var(--bg);
     color: var(--text);
     font-family: 'Courier New', Courier, monospace;
-    line-height: 1.5;
+    font-size: 14px;
+    line-height: 1.45;
     min-height: 100vh;
   }
-  header {
-    border-bottom: 1px solid var(--border);
-    padding: 1.4rem 1.8rem 1rem;
-    background: #0a0414;
+  .wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1.2rem 1rem 4rem;
   }
-  .header-top {
+  header {
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 0.8rem;
+    margin-bottom: 1.2rem;
+  }
+  .top-bar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 1.2rem;
-  }
-  .header-left {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
+    margin-bottom: 0.6rem;
   }
   .ascii-cat {
-    color: var(--orange);
-    font-size: 0.7rem;
+    color: var(--purple);
+    font-size: 11px;
     line-height: 1.05;
     white-space: pre;
-    user-select: none;
   }
-  header h1 {
-    font-size: 1.6rem;
-    letter-spacing: 0.18em;
-    color: var(--orange);
+  h1 {
+    font-size: 1.1rem;
+    letter-spacing: 0.25em;
+    color: var(--purple);
     text-transform: uppercase;
-    font-weight: 700;
   }
-  header h1 span { color: var(--orange-glow); }
   .status {
-    font-size: 0.72rem;
-    color: var(--orange);
-    border: 1px solid var(--purple-border);
-    padding: 0.35rem 0.8rem;
-    border-radius: 999px;
+    color: var(--purple-dim);
+    font-size: 0.75rem;
   }
-  .nav-pills {
-    display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
+  .rule {
+    color: var(--rule);
+    overflow: hidden;
+    white-space: nowrap;
+    margin: 0.6rem 0;
   }
-  .pill {
-    border: 1px solid var(--purple-border);
-    background: transparent;
-    color: var(--text);
-    padding: 0.4rem 0.9rem;
-    border-radius: 999px;
-    font-size: 0.78rem;
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-  .pill:hover, .pill.active {
-    border-color: var(--orange);
-    color: var(--orange);
-    background: rgba(255, 183, 3, 0.08);
-  }
-  main {
+  .grid {
     display: grid;
-    grid-template-columns: 280px 1fr 320px;
-    height: calc(100vh - 140px);
+    grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+    gap: 4px;
+    margin: 1rem 0;
   }
-  aside, .reader, .ask {
-    overflow-y: auto;
-    padding: 1.2rem;
+  .piece {
+    border: 1px solid var(--purple-deep);
+    background: #050505;
+    color: var(--purple);
+    text-align: center;
+    padding: 0.45rem 0.2rem;
+    font-size: 0.65rem;
+    cursor: pointer;
+    transition: all 0.12s;
   }
-  aside {
-    border-right: 1px solid var(--border);
+  .piece:hover, .piece.active {
+    background: #1a0a2e;
+    border-color: var(--purple);
+    color: #fff;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr 1fr;
+    gap: 1.2rem;
+    margin-top: 1rem;
+  }
+  .panel {
+    border: 1px solid var(--border);
     background: var(--panel);
-  }
-  .reader {
-    border-right: 1px solid var(--border);
-    background: var(--bg);
-  }
-  .ask {
-    background: #12081f;
+    padding: 0.9rem;
   }
   h2 {
-    font-size: 0.85rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
     text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: var(--orange);
-    margin-bottom: 1rem;
+    color: var(--purple);
+    margin-bottom: 0.7rem;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 0.3rem;
   }
-  .book {
-    padding: 0.75rem 0.8rem;
-    margin-bottom: 0.5rem;
-    border: 1px solid transparent;
-    border-radius: 8px;
+  .book-item {
+    padding: 0.45rem 0.3rem;
+    border-bottom: 1px solid #1a0a2e;
     cursor: pointer;
-    transition: all 0.15s;
   }
-  .book:hover, .book.active {
-    border-color: var(--orange);
-    background: #1a0a2e;
+  .book-item:hover, .book-item.active {
+    background: #12081f;
+    color: var(--purple);
   }
-  .book .title { color: var(--orange); font-weight: bold; }
-  .book .meta { font-size: 0.72rem; color: var(--text-dim); }
-  .content-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 1.2rem;
-  }
-  .content {
+  .book-item .title { color: var(--purple); }
+  .book-item .meta { font-size: 0.7rem; color: var(--text-dim); }
+  .reader-content {
     white-space: pre-wrap;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     color: var(--text);
   }
-  .content h3 { color: var(--orange); margin: 0 0 0.6rem; }
-  .ask-form {
-    display: flex;
-    gap: 0.5rem;
-    margin-bottom: 1rem;
+  .reader-content h3 {
+    color: var(--purple);
+    margin-bottom: 0.5rem;
   }
   input[type="text"] {
-    flex: 1;
-    background: #0a0414;
+    width: 100%;
+    background: #000;
     border: 1px solid var(--border);
     color: var(--text);
-    padding: 0.55rem 0.8rem;
-    border-radius: 8px;
+    padding: 0.45rem 0.5rem;
     font-family: inherit;
-    font-size: 0.88rem;
+    font-size: 0.85rem;
+    margin-bottom: 0.5rem;
   }
-  input[type="text"]:focus { outline: none; border-color: var(--orange); }
+  input[type="text"]:focus { outline: none; border-color: var(--purple); }
   button {
     background: transparent;
-    color: var(--orange);
-    border: 1px solid var(--orange);
-    padding: 0.5rem 1rem;
-    border-radius: 999px;
-    cursor: pointer;
+    color: var(--purple);
+    border: 1px solid var(--purple);
+    padding: 0.35rem 0.8rem;
     font-family: inherit;
-    text-transform: uppercase;
+    font-size: 0.75rem;
     letter-spacing: 0.05em;
-    font-size: 0.78rem;
+    text-transform: uppercase;
+    cursor: pointer;
   }
-  button:hover { background: rgba(255, 183, 3, 0.12); }
+  button:hover { background: #1a0a2e; }
   .response {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-left: 3px solid var(--orange);
-    border-radius: 8px;
-    padding: 0.8rem;
+    border-left: 2px solid var(--purple);
+    padding: 0.5rem 0.6rem;
     margin-top: 0.6rem;
-    font-size: 0.86rem;
+    background: #050505;
+    font-size: 0.8rem;
   }
-  .response .source { color: var(--orange); font-size: 0.72rem; margin-bottom: 0.35rem; }
-  .quote { color: var(--orange-glow); }
-  .generated { color: var(--text-dim); font-style: italic; }
+  .response .source { color: var(--purple); font-size: 0.7rem; margin-bottom: 0.25rem; }
   footer {
     position: fixed;
     bottom: 0;
     left: 0;
     right: 0;
     text-align: center;
-    font-size: 0.68rem;
-    color: var(--purple-glow);
-    padding: 0.45rem;
-    background: #0a0414;
-    border-top: 1px solid var(--border);
+    font-size: 0.65rem;
+    color: var(--purple-dim);
+    padding: 0.4rem;
+    background: #000;
+    border-top: 1px solid var(--rule);
   }
   @media (max-width: 900px) {
-    main { grid-template-columns: 1fr; height: auto; }
-    aside, .reader, .ask { border: none; border-bottom: 1px solid var(--border); }
+    .layout { grid-template-columns: 1fr; }
   }
 </style>
 </head>
 <body>
-<header>
-  <div class="header-top">
-    <div class="header-left">
-      <pre class="ascii-cat">
+<div class="wrap">
+  <header>
+    <div class="top-bar">
+      <div style="display:flex;align-items:center;gap:1rem;">
+        <pre class="ascii-cat">
   /\_/\  
  ( o.o ) 
   > ^ <  
 </pre>
-      <h1>SUBATOMIK <span>//</span> BOOKSTORE</h1>
+        <h1>SUBATOMIK // BOOKSTORE</h1>
+      </div>
+      <div class="status">ON CHAIN • BROWSER RUNTIME</div>
     </div>
-    <div class="status">ON CHAIN • BROWSER RUNTIME</div>
-  </div>
-  <div class="nav-pills">
-    <button class="pill active">Catalog</button>
-    <button class="pill">Reader</button>
-    <button class="pill">Ask</button>
-    <button class="pill">About</button>
-  </div>
-</header>
-
-<main>
-  <aside>
-    <h2>Catalog</h2>
-    <div id="catalog"></div>
-  </aside>
-
-  <section class="reader">
-    <h2 id="reader-title">Select a text</h2>
-    <div class="content-card">
-      <div id="reader-content" class="content">Choose a work from the catalog. All texts load client-side. In production these are fetched from Bitcoin inscriptions and hash-verified.</div>
+    <div class="rule">----------------------------------------------------------------------------------------------------------------------------------------------------------------</div>
+    <div style="font-size:0.75rem;color:var(--text-dim);">
+      ORDINANCE // A cypherpunk canon and an AI bookstore that loads from the chain and runs in your browser.
     </div>
-  </section>
+  </header>
 
-  <section class="ask">
-    <h2>Ask the Library</h2>
-    <form class="ask-form" onsubmit="askLibrary(event)">
-      <input type="text" id="query" placeholder="Ask about the canon..." autocomplete="off">
-      <button type="submit">Ask</button>
-    </form>
-    <div id="responses"></div>
-    <p style="font-size:0.75rem;color:#6b21a8;margin-top:1.5rem;">
-      Prototype AI layer. Searches the inscribed canon, returns exact quotes when possible, and marks generation. Full Brok-style runtime coming.
-    </p>
-  </section>
-</main>
+  <div style="margin:0.8rem 0;font-size:0.75rem;color:var(--purple);">
+    5 TEXTS • 15,735,168 WEIGHTS (BROK) • LOADS FROM THE CHAIN
+  </div>
+
+  <div class="grid" id="piece-grid"></div>
+
+  <div class="layout">
+    <div class="panel">
+      <h2>Catalog</h2>
+      <div id="catalog"></div>
+    </div>
+    <div class="panel">
+      <h2 id="reader-title">Select a text</h2>
+      <div id="reader-content" class="reader-content">Choose a work from the catalog or click a piece above. All texts load client-side. In production these are fetched from Bitcoin inscriptions and hash-verified.</div>
+    </div>
+    <div class="panel">
+      <h2>Ask the Library</h2>
+      <form onsubmit="askLibrary(event)">
+        <input type="text" id="query" placeholder="Ask about the canon..." autocomplete="off">
+        <button type="submit">Ask</button>
+      </form>
+      <div id="responses"></div>
+      <p style="font-size:0.7rem;color:var(--text-dim);margin-top:1rem;">
+        Prototype AI layer. Searches the inscribed canon, returns exact quotes when possible.
+      </p>
+    </div>
+  </div>
+</div>
 
 <footer>
   SUBATOMIK — AI CYPHERPUNK BOOKSTORE • INSPIRED BY BROK • LOADS FROM THE CHAIN • RUNS IN YOUR BROWSER
@@ -341,11 +318,27 @@ Some prefer "crypto-libertarian" or "cypherpunk." The essential point is the use
   }
 ];
 
+function renderPieces() {
+  const grid = document.getElementById('piece-grid');
+  for (let i = 1; i <= 25; i++) {
+    const el = document.createElement('div');
+    el.className = 'piece';
+    el.textContent = String(i).padStart(2, '0');
+    el.onclick = () => {
+      document.querySelectorAll('.piece').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      const book = books[(i - 1) % books.length];
+      loadBook(book);
+    };
+    grid.appendChild(el);
+  }
+}
+
 function renderCatalog() {
   const catalog = document.getElementById('catalog');
   books.forEach(book => {
     const div = document.createElement('div');
-    div.className = 'book';
+    div.className = 'book-item';
     div.innerHTML = `<div class="title">${book.title}</div><div class="meta">${book.author} • ${book.year}</div>`;
     div.onclick = () => loadBook(book, div);
     catalog.appendChild(div);
@@ -353,8 +346,8 @@ function renderCatalog() {
 }
 
 function loadBook(book, el) {
-  document.querySelectorAll('.book').forEach(b => b.classList.remove('active'));
-  el.classList.add('active');
+  document.querySelectorAll('.book-item').forEach(b => b.classList.remove('active'));
+  if (el) el.classList.add('active');
   document.getElementById('reader-title').textContent = book.title;
   document.getElementById('reader-content').innerHTML = `<h3>${book.author} (${book.year})</h3>\n\n${book.text}`;
 }
@@ -367,7 +360,6 @@ function askLibrary(e) {
   const resp = document.createElement('div');
   resp.className = 'response';
 
-  // Simple keyword match against the canon
   let hits = [];
   books.forEach(book => {
     const sentences = book.text.split(/[.!?]+/).filter(s => s.trim().length > 20);
@@ -380,18 +372,18 @@ function askLibrary(e) {
 
   if (hits.length) {
     const hit = hits[Math.floor(Math.random() * Math.min(hits.length, 3))];
-    resp.innerHTML = `<div class="source">CANON MATCH • ${hit.source}</div><div class="quote">${hit.text}</div>`;
+    resp.innerHTML = `<div class="source">CANON MATCH • ${hit.source}</div>${hit.text}`;
   } else {
-    resp.innerHTML = `<div class="source">NO EXACT MATCH IN CANON</div><div class="generated">The library continues: privacy requires cryptography. Cypherpunks write code. Information longs to be free. The network timestamps transactions by hashing them into an ongoing chain of hash-based proof-of-work.</div>`;
+    resp.innerHTML = `<div class="source">NO EXACT MATCH IN CANON</div>The library continues: privacy requires cryptography. Cypherpunks write code. Information longs to be free.`;
   }
 
   container.prepend(resp);
   document.getElementById('query').value = '';
 }
 
+renderPieces();
 renderCatalog();
-// Auto-load first book
-setTimeout(() => document.querySelector('.book').click(), 100);
+setTimeout(() => document.querySelector('.book-item').click(), 100);
 </script>
 </body>
 </html>
